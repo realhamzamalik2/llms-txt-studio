@@ -75,7 +75,9 @@ def page_topics(text: str, is_html: bool, title: str, limit: int = PER_PAGE) -> 
     topics: list[str] = []
     for head in heads:
         head = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", head)
-        head = re.sub(r"\{#.*?\}|<[^>]+>|[`*]", "", head)
+        head = re.sub(r"\{#.*?\}|<[^>]+>|(?<!\\)[`*]", "", head)
+        if not is_html:  # Markdown writes parse_llms_txt as parse\_llms\_txt
+            head = re.sub(r"\\([!-/:-@\[-`{-~])", r"\1", head)
         head = squash(head).strip("# ")
         words = set(tokenize(head))
         if len(words) < 2 or words <= known or GENERIC.match(head) or len(head) > 90:

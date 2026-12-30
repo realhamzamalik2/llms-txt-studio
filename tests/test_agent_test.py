@@ -57,6 +57,11 @@ def test_topics_skip_generic_headings_and_code():
     assert page_topics(text, False, "Docs") == ["Locking files"]
 
 
+def test_markdown_escapes_are_removed_from_topics():
+    text = "# API\n\n## The parse\\_llms\\_txt function\n"
+    assert page_topics(text, False, "Docs") == ["The parse_llms_txt function"]
+
+
 def test_korean():
     doc = parse(
         "# 가게\n\n## 도움말\n\n- [배송](https://a.test/1): 배송 기간과 관세 안내\n"
