@@ -115,7 +115,7 @@ A miss lists the words the entry never uses, so you know what to add. With fewer
 - Notes that name a page's subheadings score well on those same subheadings. That is why "Add missing notes" is measured on other topics. Generated files for small sites will look very good for the same reason.
 - Pages that need JavaScript to show their text are read as empty.
 - Token counts are estimates (four characters per token, one for Korean, Japanese and Chinese).
-- The example numbers come from pages read live on 30 December 2026 and will drift as the sites change. The screenshots were taken with an earlier build that still counted shared headings, so a few of their Agent Test numbers differ slightly.
+- The example numbers come from pages read live on 30 December 2026 and will drift as the sites change.
 - The LLM options are covered by tests with fake answers. I have not benchmarked real models.
 
 ## Development
