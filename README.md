@@ -21,8 +21,8 @@ Write, check and repair `llms.txt` files, then measure whether an AI agent can f
 Pages recorded on 30 December 2026. Ten links per site were opened.
 
 - **Every link worked, yet agents would still get lost.** On five well-known developer sites, 50 of 50 sampled links worked. The right page was among the first three picks for only 46 of 112 topics.
-- **Notes matter.** For the three sites that write notes, 32 of 69 topics were found with the notes and 21 of 69 with the notes hidden.
-- **Added notes help.** The uv docs list 55 links with no notes. After this tool added 52, the topics found rose from 53 to 69 of 162. Topics quoted in the new notes were left out of that count. The cost was about 1,125 extra tokens.
+- **Notes matter.** For the three sites that write notes, 32 of 71 topics were found with the notes and 23 of 71 with the notes hidden.
+- **Added notes help.** The uv docs list 55 links with no notes. After this tool added 55, the topics found rose from 49 to 70 of 182. Topics quoted in the new notes were left out of that count. The cost was about 1,227 extra tokens.
 - **Relative links are cheaper.** Moving the same file to v2.1 cut it from about 1,287 to 939 tokens, 27% less.
 
 ![Leaderboard of five public llms.txt files](docs/compare.png)
@@ -115,7 +115,7 @@ A miss lists the words the entry never uses, so you know what to add. With fewer
 - Notes that name a page's subheadings score well on those same subheadings. That is why "Add missing notes" is measured on other topics. Generated files for small sites will look very good for the same reason.
 - Pages that need JavaScript to show their text are read as empty.
 - Token counts are estimates (four characters per token, one for Korean, Japanese and Chinese).
-- The example runs replay recorded pages. For uv, 10 pages were recorded from the site and 43 come from its public docs source on GitHub. Two generated pages were not available.
+- The example numbers come from pages read live on 30 December 2026 and will drift as the sites change. The screenshots were taken with an earlier build that still counted shared headings, so a few of their Agent Test numbers differ slightly.
 - The LLM options are covered by tests with fake answers. I have not benchmarked real models.
 
 ## Development

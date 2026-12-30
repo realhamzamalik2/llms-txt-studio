@@ -46,8 +46,8 @@ Picked by BM25, using only the text of llms.txt.
 | Syncing an environment | Locking environments | missed | syncing |
 | Adding build constraints | Locking environments | missed | adding, build, constraints |
 | uv auth | Commands | missed | uv, auth |
-| uv auth logout | Commands | missed | uv, auth, logout |
-| uv run | Commands | missed | uv, run |
+| uv tool upgrade | Commands | missed | uv, tool, upgrade |
+| uv pip list | Commands | missed | uv, pip, list |
 
 ## Compared with the sitemap
 
