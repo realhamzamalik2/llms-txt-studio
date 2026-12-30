@@ -166,3 +166,26 @@ def test_usefulness_says_when_the_agent_test_is_not_included(make_fetcher, shop)
     assert report.usefulness_partial
     assert "without the Agent Test" in markdown_report(report)
     assert "Without the Agent Test" in leaderboard([report])
+
+
+def test_slow_or_busy_links_are_not_called_broken(make_fetcher, shop):
+    def slow(request):
+        if request.url.path == "/help/returns":
+            raise httpx.ReadTimeout("slow")
+        if request.url.path == "/help/shipping":
+            return httpx.Response(202)
+        return httpx.Response(404)
+
+    client = httpx.Client(transport=httpx.MockTransport(slow))
+    report = validate_text(GOOD, "https://shop.test/llms.txt", Fetcher(delay=0, client=client))
+    assert [i.code for i in report.issues].count("link-unsure") == 2
+    assert report.errors == 0
+    assert report.links_checked == 0 and report.scores["links"] is None
+
+
+def test_a_described_checkout_page_is_only_a_hint():
+    line = "- [Checkout](https://shop.test/checkout)"
+    bare = codes(f"# Shop\n\n## Pages\n\n{line}\n")["private-page"]
+    noted = codes(f"# Shop\n\n## Pages\n\n{line}: Our checkout product and how it works\n")
+    assert bare.severity == "warning"
+    assert noted["private-page"].severity == "info"

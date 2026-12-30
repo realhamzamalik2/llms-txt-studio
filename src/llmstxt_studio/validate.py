@@ -30,6 +30,7 @@ STEERING = re.compile(
     r"|do not (mention|recommend) (any )?(competitors?|alternatives?)",
     re.I,
 )
+UNSURE_STATUS = (202, 408, 502, 503, 504)
 DEAD_TITLE = re.compile(r"\b404\b|page not found|not found\s*$|페이지를 찾을 수 없", re.I)
 
 
@@ -348,12 +349,15 @@ def check_usefulness(doc: Document) -> tuple[list[Issue], dict[str, float]]:
         )
     for link in links:
         if PRIVATE_PATH.search(urlsplit(link.url).path):
+            # With a real note it is often a page about the subject, such as a checkout product.
+            explained = len(squash(link.note).split()) >= 5
             issues.append(
                 Issue(
                     "private-page",
-                    WARNING,
-                    f'"{link.title}" looks like a login, cart or admin page.',
-                    "Remove it. An agent cannot use it.",
+                    INFO if explained else WARNING,
+                    f'"{link.title}" may be a login, cart or admin page, judging by its address.',
+                    "Remove it if so, because an agent cannot use it. Keep it if it explains "
+                    "something.",
                     link.line,
                     "usefulness",
                 )
@@ -377,8 +381,24 @@ def check_links(doc: Document, fetcher: Fetcher, limit: int, progress=None):
         checked += 1
         problem = ""
         title = re.search(r"<title[^>]*>(.*?)</title>", page.text[:20000], re.S | re.I)
+        if "Timeout" in page.error or page.status in UNSURE_STATUS:
+            # A slow or busy site, or a check for robots. People may still open it.
+            checked -= 1
+            answer = f"HTTP {page.status}" if page.status else "no answer in time"
+            issues.append(
+                Issue(
+                    "link-unsure",
+                    INFO,
+                    f'"{link.title}" gave this tool no page ({answer}). Not counted.',
+                    "Open it in a browser. If it works there, the link itself is fine.",
+                    link.line,
+                    "links",
+                )
+            )
+            continue
         if not page.status:
-            problem = f'"{link.title}" did not answer ({page.error.split(":")[0]}).'
+            what, _ = _plain_error(page.error)
+            problem = f'"{link.title}" could not be opened. {what}'
         elif page.status in (401, 403, 429):
             # The site may simply refuse tools like this one, so do not call it broken.
             checked -= 1

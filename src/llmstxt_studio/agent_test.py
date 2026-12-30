@@ -30,7 +30,8 @@ PER_PAGE = 3
 MIN_TOPICS = 10  # with fewer, one lucky pick moves the result too much to score it
 LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 GENERIC = re.compile(
-    r"^(overview|introduction|intro|examples?|usage|summary|see also|next steps?|contents|"
+    r"^(main contents?|skip to .*|"
+    r"overview|introduction|intro|examples?|usage|summary|see also|next steps?|contents|"
     r"table of contents|on this page|getting started|installation|parameters?|options|notes?|"
     r"prerequisites|before you begin|references?|related.*|what's next|learn more|faq|contact.*|"
     r"more|resources|limitations|documentation index|was this .*|feedback)$",

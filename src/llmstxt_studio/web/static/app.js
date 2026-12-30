@@ -138,7 +138,7 @@ function showAgent(test) {
 function showDrift(d) {
   const pane = $("pane-drift");
   if (!d) {
-    pane.replaceChildren(el("p", { class: "lead" }, "No sitemap was found for the pages this file covers."));
+    pane.replaceChildren(el("p", { class: "lead" }, "No sitemap pages could be read for this file. The site may have no sitemap, or a very large one."));
     return;
   }
   const list = (title, urls) => urls.length
