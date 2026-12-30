@@ -1,0 +1,32 @@
+# Hamza Malik
+
+> Hamza Malik (Hamza Ghulam Nabi), AI engineer in Seoul: efficient attention-based vision models with three peer-reviewed papers, plus agents and RAG apps that run on a CPU laptop.
+
+Base URL: https://realhamzamalik.com/
+
+## AI Engineer, Computer Vision & Efficient AI
+
+- [AI Engineer, Computer Vision & Efficient AI](https://realhamzamalik.com/): Start here. Research, projects and contact
+- [Selected work](https://realhamzamalik.com/#work): CiteScope KR, VisionPilot, HanRAG
+- [Publications](https://realhamzamalik.com/#research): Peer-reviewed work on efficient, attention-based models for video emotion recognition.
+- [Two tracks since 2019](https://realhamzamalik.com/#experience): AI research, and search, which became AI search.
+- [Skills & tools](https://realhamzamalik.com/#skills): Research & modeling, Programming & data, AI tools & workflow
+- [Education](https://realhamzamalik.com/#education): Computer Engineering, Computer Science, Certifications
+- [AI Engineer CV](https://realhamzamalik.com/#cv): Two pages: publications, projects, research experience and skills. Send a short note and I'll reply with the PDF.
+- [Have something to build?](https://realhamzamalik.com/#contact): AI Engineer and computer vision roles in Seoul or remote. A couple of lines is enough.
+
+## GEO Specialist, getting brands cited by AI search
+
+- [GEO Specialist, getting brands cited by AI search](geo/): Hamza Malik, GEO and technical SEO specialist in Seoul: structured data, rendering fixes and citation tracking that help brands get cited by ChatGPT, Perplexity and Google AI Overviews.
+- [What I do](geo/#services): AI search visibility, Technical SEO, Citation tracking
+- [Case studies](geo/#cases): CiteScope KR, technical GEO, brand citation tracking and organic growth, with results
+- [How I work](geo/#method): How I measure AI visibility, Technical GEO checklist
+- [Tools I built](geo/#tools): Keyword Cluster Engine, CSR/SSR checker, Query Fan-Out checker, AI Overview scraper
+- [From building sites to getting them cited](geo/#experience): Work history, from web development and SEO to GEO
+- [Skills & tools](geo/#skills): GEO / AI search, Technical SEO, SEO & GEO tools, Build & automate
+- [SEO & GEO CV](geo/#cv): Two pages: GEO and technical SEO experience, results, tools and skills. Send a short note and I'll reply with the PDF.
+- [Want AI search to cite you?](geo/#contact): GEO and technical SEO roles, and select client projects. Seoul or remote, in English.
+
+## Main pages
+
+- [All projects](projects/): All AI projects and papers by Hamza Malik: CiteScope KR, VisionPilot, HanRAG, ROI-Codec, ATSLA, ZenNet-SA and FRU-Adapter, each with a brief, a diagram and measured results.

@@ -1,0 +1,6 @@
+# Your own questions for the Agent Test: question | part of the right URL
+# llmstxt validate examples/realhamzamalik.com-llms.txt --site https://realhamzamalik.com/llms.txt --questions examples/questions.txt
+where can I read his peer reviewed papers | #research
+does he have experience with citation tracking | #services
+which open source projects has he built | /projects/
+how do I contact him about a job | #contact

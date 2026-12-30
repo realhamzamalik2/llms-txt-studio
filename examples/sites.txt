@@ -1,0 +1,5 @@
+https://www.fastht.ml/docs
+https://docs.astral.sh/uv
+https://vite.dev
+https://docs.stripe.com
+https://developers.openai.com

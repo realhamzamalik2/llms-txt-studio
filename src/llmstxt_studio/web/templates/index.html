@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>llms.txt Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23b9d94c'/><path d='M8 9h16M8 16h11M8 23h6' stroke='%23141611' stroke-width='3.4' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <strong class="brand">llms.txt Studio</strong>
+  <nav role="tablist" aria-label="Tools">
+    <button role="tab" id="tab-validate" aria-controls="validate" aria-selected="true">Validate</button>
+    <button role="tab" id="tab-generate" aria-controls="generate" aria-selected="false">Generate</button>
+    <button role="tab" id="tab-compare" aria-controls="compare" aria-selected="false">Compare</button>
+  </nav>
+  <span class="spec">{% if recorded %}Replaying pages recorded {{ recorded }}{% else %}Spec v{{ spec }}{% endif %}</span>
+</header>
+
+<main>
+<section id="validate" role="tabpanel" aria-labelledby="tab-validate">
+  <form class="ask" id="validate-form">
+    <label for="v-target">Website or llms.txt address</label>
+    <div class="row">
+      <input id="v-target" type="text" placeholder="example.com" autocomplete="off" spellcheck="false" required>
+      <button class="go">Validate</button>
+    </div>
+  </form>
+  <p class="status" id="v-status" role="status"></p>
+  <div id="v-result" hidden>
+    <div class="scores" id="v-scores"></div>
+    <div class="split">
+      <div class="file">
+        <div class="bar">
+          <span id="v-file"></span>
+          <span class="tools">
+            <button id="v-notes">Add missing notes</button>
+            <button id="v-fix">Fix safe problems</button>
+            <button id="v-report">Save report</button>
+          </span>
+        </div>
+        <div class="note" id="v-changes" hidden></div>
+        <ol class="code" id="v-code" tabindex="0" aria-label="File content"></ol>
+      </div>
+      <div class="side">
+        <div class="switch" role="tablist" aria-label="Results">
+          <button role="tab" data-pane="issues" aria-selected="true">Issues</button>
+          <button role="tab" data-pane="agent" aria-selected="false">Agent Test</button>
+          <button role="tab" data-pane="drift" aria-selected="false">Sitemap</button>
+        </div>
+        <div class="pane" id="pane-issues"></div>
+        <div class="pane" id="pane-agent" hidden></div>
+        <div class="pane" id="pane-drift" hidden></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="generate" role="tabpanel" aria-labelledby="tab-generate" hidden>
+  <form class="ask" id="generate-form">
+    <label for="g-site">Website to describe</label>
+    <div class="row">
+      <input id="g-site" type="text" placeholder="example.com" autocomplete="off" spellcheck="false" required>
+      <button class="go">Generate</button>
+    </div>
+    <div class="options">
+      <label>Read up to <input id="g-max" type="number" min="1" max="500" value="50"> pages</label>
+      <label>Notes written by
+        <select id="g-llm">
+          <option value="none">the pages themselves</option>
+          <option value="gemini"{% if not gemini %} disabled{% endif %}>Gemini{% if not gemini %} (set GEMINI_API_KEY){% endif %}</option>
+          <option value="ollama">Ollama on this computer</option>
+        </select>
+      </label>
+      <label><input id="g-abs" type="checkbox"> Full URLs instead of a Base URL line</label>
+    </div>
+  </form>
+  <p class="status" id="g-status" role="status"></p>
+  <div id="g-result" hidden>
+    <div class="split">
+      <div class="file">
+        <div class="bar">
+          <span>llms.txt</span>
+          <span class="tools">
+            <button id="g-test">Test this file</button>
+            <button id="g-full">Download llms-full.txt</button>
+            <button id="g-save" class="main">Download llms.txt</button>
+          </span>
+        </div>
+        <textarea id="g-text" spellcheck="false" aria-label="Edit llms.txt"></textarea>
+      </div>
+      <div class="side">
+        <div class="facts" id="g-facts"></div>
+        <h2>Live check</h2>
+        <div class="pane" id="g-issues"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+  <form class="ask" id="compare-form">
+    <label for="c-sites">Sites to compare, one per line</label>
+    <div class="row tall">
+      <textarea id="c-sites" rows="5" spellcheck="false" required>https://www.fastht.ml/docs
+https://docs.astral.sh/uv
+https://vite.dev
+https://docs.stripe.com
+https://developers.openai.com</textarea>
+      <button class="go">Compare</button>
+    </div>
+  </form>
+  <p class="status" id="c-status" role="status"></p>
+  <div class="board" id="c-board" hidden></div>
+</section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
