@@ -60,6 +60,7 @@ class Report:
     scores: dict[str, int | None] = field(default_factory=dict)
     issues: list[Issue] = field(default_factory=list)
     agent_test: AgentTestResult | None = None
+    usefulness_partial: bool = False  # the Agent Test is not part of the score
     drift: Drift | None = None
     recorded_at: str = ""
 
@@ -574,6 +575,8 @@ def validate_text(
     report.scores = _score(
         doc, report.issues, parts, report.links_checked, report.links_ok, report.agent_test
     )
+    test = report.agent_test
+    report.usefulness_partial = bool(doc.links) and not (test and test.questions and test.counted)
     order = {ERROR: 0, WARNING: 1, INFO: 2}
     report.issues.sort(key=lambda i: (order[i.severity], i.line))
     report.recorded_at = fetcher.recorded_at if fetcher else ""

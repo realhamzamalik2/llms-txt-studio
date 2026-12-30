@@ -2,6 +2,7 @@ import httpx
 import pytest
 
 from llmstxt_studio.fetch import Fetcher
+from llmstxt_studio.report import leaderboard, markdown_report
 from llmstxt_studio.validate import _locate, sample, validate_site, validate_text
 
 GOOD = """# Tea Shop
@@ -156,3 +157,12 @@ def test_connection_errors_use_plain_words(error, words):
     issue = report.issues[0]
     assert issue.code == "unreachable" and words in issue.message
     assert "Errno" not in issue.message and "SSL" not in issue.message
+
+
+def test_usefulness_says_when_the_agent_test_is_not_included(make_fetcher, shop):
+    text = "# Tea\n\n## Help\n\n- [Shipping](https://shop.test/help/shipping): Delivery\n"
+    report = validate_text(text, "https://shop.test/llms.txt", make_fetcher(shop))
+    assert report.agent_test and not report.agent_test.counted
+    assert report.usefulness_partial
+    assert "without the Agent Test" in markdown_report(report)
+    assert "Without the Agent Test" in leaderboard([report])

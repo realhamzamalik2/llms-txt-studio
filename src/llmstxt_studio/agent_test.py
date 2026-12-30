@@ -28,6 +28,7 @@ from .text import plural, squash, tokenize
 TOP = 3
 PER_PAGE = 3
 MIN_TOPICS = 10  # with fewer, one lucky pick moves the result too much to score it
+LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")
 GENERIC = re.compile(
     r"^(overview|introduction|intro|examples?|usage|summary|see also|next steps?|contents|"
     r"table of contents|on this page|getting started|installation|parameters?|options|notes?|"
@@ -95,10 +96,11 @@ def page_topics(
     known = set(tokenize(title))
     topics: list[str] = []
     for head in heads:
-        head = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", head)
+        head = LINK.sub(r"\1", head)
         head = re.sub(r"\{#.*?\}|<[^>]+>|(?<!\\)[`*]", "", head)
         if not is_html:  # Markdown writes parse_llms_txt as parse\_llms\_txt
             head = re.sub(r"\\([!-/:-@\[-`{-~])", r"\1", head)
+            head = LINK.sub(r"\1", head)  # uv writes \[[name](#x)\](#x)
         head = squash(head).strip("# ")
         words = set(tokenize(head))
         if len(words) < 2 or words <= known or GENERIC.match(head) or len(head) > 90:

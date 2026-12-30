@@ -159,7 +159,8 @@ function showReport(r) {
     ...Object.entries(names).map(([key, name]) => el("div", { class: `meter ${level(s[key])}` },
       el("div", {}, name, el("b", {}, s[key] === null ? "Not checked" : String(s[key]))), meter(s[key]))),
     el("div", { class: "total" }, `${count(r.links, "link", "links")}, about ${r.tokens.toLocaleString("en")} tokens`,
-      el("br"), r.links_checked ? `${r.links_ok} of ${r.links_checked} opened links work` : "No links opened"));
+      el("br"), r.links_checked ? `${r.links_ok} of ${r.links_checked} opened links work` : "No links opened",
+      ...(r.usefulness_partial ? [el("br"), "Usefulness does not include the Agent Test"] : [])));
   $("v-file").textContent = r.url || "Pasted text";
   $("v-changes").hidden = true;
   $("v-fix").disabled = !r.found;

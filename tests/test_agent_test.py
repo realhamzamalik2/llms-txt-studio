@@ -95,3 +95,11 @@ def test_few_topics_are_shown_but_not_scored():
     assert not result.counted
     assert "Only 4 topics" in result.caution
     assert run(GOOD, questions=[("customs", "/s")]).counted  # own questions always count
+
+
+def test_nested_heading_links_become_plain_text():
+    text = "### \\[[`build-constraint-dependencies`](#a)\\](#a)\n\n### [Lock files](#b)\n"
+    assert page_topics(text, False, "Settings") == [
+        "build-constraint-dependencies",
+        "Lock files",
+    ]

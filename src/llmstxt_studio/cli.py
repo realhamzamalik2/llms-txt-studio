@@ -92,10 +92,11 @@ def _parser() -> argparse.ArgumentParser:
 def _print_report(report) -> None:
     s = report.scores
     print(f"\n{report.url or report.target}")
+    partial = " (without Agent Test)" if report.usefulness_partial else ""
     links = "not checked" if s["links"] is None else s["links"]
     print(
         f"  Overall {s['overall']}   Format {s['format']}   Links {links}   "
-        f"Usefulness {s['usefulness']}"
+        f"Usefulness {s['usefulness']}{partial}"
     )
     print(f"  {report.links} links, about {report.tokens:,} tokens\n")
     for i in report.issues:

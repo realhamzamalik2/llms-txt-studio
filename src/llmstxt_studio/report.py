@@ -27,7 +27,8 @@ def markdown_report(report: Report) -> str:
         "| --- | --- |",
         f"| Format (spec v2.1) | {_number(s['format'])} |",
         f"| Links | {_number(s['links'])} |",
-        f"| Usefulness | {_number(s['usefulness'])} |",
+        f"| Usefulness{' (without the Agent Test)' if report.usefulness_partial else ''} "
+        f"| {_number(s['usefulness'])} |",
         "",
         f"{report.links} links in {report.sections} sections, about {report.tokens:,} tokens. "
         f"{report.described} links have a note. "
@@ -88,9 +89,12 @@ def leaderboard(reports: list[Report]) -> str:
         s, t = r.scores, r.agent_test
         test = f"{t.found}/{len(t.questions)}" if t and t.questions else "n/a"
         test += " (not scored)" if t and t.questions and not t.counted else ""
+        star = "*" if r.usefulness_partial else ""
         out.append(
             f"| {place} | {r.url} | {s['overall']} | {_number(s['format'])} | "
-            f"{_number(s['links'])} | {_number(s['usefulness'])} | {test} | {r.tokens:,} | "
-            f"{r.links} |"
+            f"{_number(s['links'])} | {_number(s['usefulness'])}{star} | {test} | "
+            f"{r.tokens:,} | {r.links} |"
         )
+    if any(r.usefulness_partial for r in reports):
+        out += ["", "\\* Without the Agent Test."]
     return "\n".join(out) + "\n"
