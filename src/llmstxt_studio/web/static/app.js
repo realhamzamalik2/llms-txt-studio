@@ -118,13 +118,15 @@ const issueRow = (i, onclick) => el("button", { class: "issue", type: "button", 
 function showAgent(test) {
   const pane = $("pane-agent");
   if (!test || !test.questions.length) {
-    pane.replaceChildren(el("p", { class: "lead" }, "No topics to test. The linked pages could not be read or have no subheadings."));
+    pane.replaceChildren(el("p", { class: "lead" }, test && test.repeated.length ? "No topics to test. The linked pages only share the same headings." : "No topics to test. The linked pages could not be read or have no subheadings."));
     return "Agent Test";
   }
   const found = test.questions.filter((q) => q.found).length;
   pane.replaceChildren(
     el("p", { class: "lead" }, el("b", {}, `${found} of ${test.questions.length}`), " topics found",
-      el("span", {}, `Each topic is a heading from a linked page. Can the right page be picked in three tries, from this file alone? Picked by ${test.method}.`)),
+      el("span", {}, `Each topic is a heading from a linked page. Can the right page be picked in three tries, from this file alone? Picked by ${test.method}.`),
+      test.caution ? el("span", {}, test.caution) : "",
+      test.repeated.length ? el("span", {}, `Skipped, because several pages share them: ${test.repeated.slice(0, 5).join(", ")}${test.repeated.length > 5 ? " and more" : ""}.`) : ""),
     ...[...test.questions].sort((a, b) => a.found - b.found).map((q) =>
       el("button", { class: "topic", type: "button", onclick: () => jump(q.line) },
         el("em", { class: q.found ? "yes" : "" }, q.found ? "Found" : "Missed"),

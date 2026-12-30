@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Collection
 from dataclasses import dataclass
 
-from .agent_test import page_topics, run_agent_test
+from .agent_test import page_topics, run_agent_test, shared_topics
 from .describe import LLM, LLMError
 from .extract import extract
 from .fetch import Fetcher, Page
@@ -49,13 +50,15 @@ def first_prose(markdown: str) -> str:
     return ""
 
 
-def note_from_page(page: Page, name: str, llm: LLM | None = None) -> str:
+def note_from_page(
+    page: Page, name: str, llm: LLM | None = None, skip: Collection[str] = ()
+) -> str:
     if page.is_html:
         info = extract(page)
         note, body = info.description or info.first_text, info.body
     else:
         note, body = first_prose(page.text), page.text
-    topics = page_topics(page.text, page.is_html, name, limit=999)[:TOPICS_IN_NOTE]
+    topics = page_topics(page.text, page.is_html, name, limit=0, skip=skip)[:TOPICS_IN_NOTE]
     if len(topics) >= 2:
         note = "Covers " + ", ".join(t.rstrip(".:?!") for t in topics) + "."
     if llm and (better := llm.describe(name, body)):
@@ -78,14 +81,17 @@ def add_notes(
         if progress:
             progress(f"Reading page {number} of {len(todo)}: {link.title[:60]}")
         page = fetcher.get(link.url)
-        if not page.ok:
-            continue
-        pages.append((link, page))
+        if page.ok:
+            pages.append((link, page))
+    shared = shared_topics(pages)
+    for number, (link, page) in enumerate(pages, 1):
+        if progress and llm:
+            progress(f"Writing note {number} of {len(pages)}: {link.title[:60]}")
         try:
-            note = note_from_page(page, link.title, llm)
+            note = note_from_page(page, link.title, llm, shared)
         except LLMError as exc:
             result.message, llm = f"{exc}. Used the page text instead.", None
-            note = note_from_page(page, link.title)
+            note = note_from_page(page, link.title, skip=shared)
         if note:
             found[link.line - 1] = note
     # A sentence that many pages open with describes none of them.
@@ -103,7 +109,7 @@ def add_notes(
     held_out = [
         (topic, link.url)
         for link, page in pages
-        for topic in page_topics(page.text, page.is_html, link.title, TOPICS_PER_PAGE)
+        for topic in page_topics(page.text, page.is_html, link.title, TOPICS_PER_PAGE, shared)
         if topic.lower().rstrip(".:?!") not in new_notes[link.url]
     ]
     if held_out:

@@ -98,11 +98,11 @@ flowchart LR
 
 **The Agent Test**
 
-1. Open a sample of the linked pages and take up to three subheadings from each. These are the topics.
+1. Open a sample of the linked pages and take up to three subheadings from each. These are the topics. A heading that several pages share, such as "Best sellers", is skipped, because no single page is the answer.
 2. Rank every line of llms.txt for each topic with BM25, a classic search formula. It sees only what the file says.
 3. A topic is found when the right page is in the first three. Ties count against the file.
 
-A miss lists the words the entry never uses, so you know what to add.
+A miss lists the words the entry never uses, so you know what to add. With fewer than 10 topics the result is shown but left out of the score.
 
 **The score** is 30% format, 30% links and 40% usefulness. Usefulness combines notes, distinct notes, file size and the Agent Test (one third). Parts that were not checked are left out, never guessed.
 

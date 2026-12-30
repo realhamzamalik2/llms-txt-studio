@@ -4,6 +4,7 @@ The spec suggests testing a file by asking an agent questions about the site. Th
 turns that advice into a repeatable measurement that runs offline and costs nothing.
 
 1. Open a sample of the linked pages and take the topics each page covers (its subheadings).
+   A heading that several pages share, such as "Best sellers", is skipped: no page is the answer.
 2. For each topic, rank every line of llms.txt with BM25, using only what the file says.
 3. A topic counts as found when the right page is among the first three.
 
@@ -16,15 +17,17 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
+from collections.abc import Collection
 from dataclasses import dataclass, field
 
 from bs4 import BeautifulSoup
 
 from .parser import Document, Link
-from .text import squash, tokenize
+from .text import plural, squash, tokenize
 
 TOP = 3
 PER_PAGE = 3
+MIN_TOPICS = 10  # with fewer, one lucky pick moves the result too much to score it
 GENERIC = re.compile(
     r"^(overview|introduction|intro|examples?|usage|summary|see also|next steps?|contents|"
     r"table of contents|on this page|getting started|installation|parameters?|options|notes?|"
@@ -51,6 +54,9 @@ class AgentTestResult:
     method: str = "BM25"
     questions: list[Question] = field(default_factory=list)
     pages: int = 0
+    repeated: list[str] = field(default_factory=list)  # skipped, several pages have them
+    counted: bool = True  # False when there are too few topics for a fair score
+    caution: str = ""
 
     @property
     def found(self) -> int:
@@ -61,8 +67,23 @@ class AgentTestResult:
         return self.found / len(self.questions) if self.questions else 0.0
 
 
-def page_topics(text: str, is_html: bool, title: str, limit: int = PER_PAGE) -> list[str]:
-    """Subheadings that say something the link name does not already say."""
+def shared_topics(pages: list[tuple]) -> dict[str, str]:
+    """Headings found on more than one page, lower case to original. They fit no single page."""
+    seen: dict[str, tuple[str, set[str]]] = {}
+    for link, page in pages:
+        for topic in page_topics(page.text, page.is_html, "", limit=0):
+            seen.setdefault(topic.lower(), (topic, set()))[1].add(link.url.split("#")[0])
+    return {key: topic for key, (topic, urls) in seen.items() if len(urls) > 1}
+
+
+def page_topics(
+    text: str,
+    is_html: bool,
+    title: str,
+    limit: int = PER_PAGE,
+    skip: Collection[str] = (),
+) -> list[str]:
+    """Subheadings that say something the link name does not already say. 0 means no limit."""
     if is_html:
         soup = BeautifulSoup(text, "lxml")
         for junk in soup.select("nav, header, footer, aside, script, style"):
@@ -82,9 +103,9 @@ def page_topics(text: str, is_html: bool, title: str, limit: int = PER_PAGE) -> 
         words = set(tokenize(head))
         if len(words) < 2 or words <= known or GENERIC.match(head) or len(head) > 90:
             continue
-        if head not in topics:
+        if head not in topics and head.lower() not in skip:
             topics.append(head)
-    if len(topics) > limit:
+    if limit and len(topics) > limit:
         step = len(topics) / limit
         topics = [topics[int(i * step)] for i in range(limit)]
     return topics
@@ -153,10 +174,18 @@ def run_agent_test(
         match = next((x for x in links if _is_wanted(x.url, wanted)), None)
         todo.append((topic, match or wanted))
     if not questions:
+        shared = shared_topics(pages)
+        result.repeated = list(shared.values())
         for link, page in pages:
-            topics = page_topics(page.text, page.is_html, link.title)
+            topics = page_topics(page.text, page.is_html, link.title, skip=shared)
             result.pages += bool(topics)
             todo += [(topic, link) for topic in topics]
+        if len(todo) < MIN_TOPICS:
+            result.counted = False
+            result.caution = (
+                f"Only {plural(len(todo), 'topic', 'topics')} could be tested, "
+                "too few for a fair result, so this test is not part of the score."
+            )
     ranker = Ranker(links, use_notes)
     for topic, link in todo:
         if isinstance(link, str):

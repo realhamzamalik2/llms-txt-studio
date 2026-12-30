@@ -1,6 +1,7 @@
 import httpx
 import pytest
 
+from llmstxt_studio.fetch import Fetcher
 from llmstxt_studio.validate import _locate, sample, validate_site, validate_text
 
 GOOD = """# Tea Shop
@@ -136,3 +137,22 @@ def test_locate():
 def test_sample_is_even_and_repeatable():
     assert sample(list(range(10)), 5) == [0, 2, 4, 6, 8]
     assert sample([1, 2], 5) == [1, 2]
+
+
+@pytest.mark.parametrize(
+    "error, words",
+    [
+        ("[Errno 11001] getaddrinfo failed", "There is no website at this address."),
+        ("[SSL: TLSV1_UNRECOGNIZED_NAME] tlsv1 unrecognized name", "A secure connection"),
+        ("Connection refused", "could not be reached"),
+    ],
+)
+def test_connection_errors_use_plain_words(error, words):
+    def fail(request):
+        raise httpx.ConnectError(error)
+
+    client = httpx.Client(transport=httpx.MockTransport(fail))
+    report = validate_site("shop.test", Fetcher(delay=0, client=client))
+    issue = report.issues[0]
+    assert issue.code == "unreachable" and words in issue.message
+    assert "Errno" not in issue.message and "SSL" not in issue.message

@@ -69,3 +69,29 @@ def test_korean():
     )
     result = run_agent_test(doc, [], questions=[("관세 얼마예요", "/1")])
     assert result.questions[0].rank == 1
+
+
+def _shop(own_topics: int):
+    links = "".join(f"- [Page {n}]({BASE}{n}): thing{n}\n" for n in range(4))
+    doc = parse(f"# Shop\n\n## Help\n\n{links}")
+    pages = []
+    for n, link in enumerate(doc.links):
+        own = "".join(f"## Thing{n} detail{i}\n\n" for i in range(own_topics))
+        text = f"## Best sellers\n\n{own}## Only at our shop\n"
+        pages.append((link, Page(link.url, 200, text=text)))
+    return doc, pages
+
+
+def test_headings_shared_by_pages_are_skipped():
+    result = run_agent_test(*_shop(3))
+    assert result.repeated == ["Best sellers", "Only at our shop"]
+    assert len(result.questions) == 12
+    assert result.counted and not result.caution
+
+
+def test_few_topics_are_shown_but_not_scored():
+    result = run_agent_test(*_shop(1))
+    assert len(result.questions) == 4
+    assert not result.counted
+    assert "Only 4 topics" in result.caution
+    assert run(GOOD, questions=[("customs", "/s")]).counted  # own questions always count

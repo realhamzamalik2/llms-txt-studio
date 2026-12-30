@@ -102,3 +102,16 @@ def test_a_test_server_with_live_canonicals(make_fetcher):
     result = generate("shop.test", make_fetcher(pages))
     assert result.pages_read == 2
     assert [s.split()[0] for s in result.skipped] == [f"{SITE}/b"]
+
+
+def test_new_notes_skip_headings_that_pages_share(make_fetcher):
+    pages = {
+        f"{SITE}/{n}": html(
+            f"P{n}", body=f"<h2>Best sellers</h2><h2>Blend{n} taste</h2><h2>Brew{n} time</h2>"
+        )
+        for n in "ab"
+    }
+    text = f"# Tea\n\n## Teas\n\n- [A]({SITE}/a)\n- [B]({SITE}/b)\n"
+    result = add_notes(text, f"{SITE}/llms.txt", make_fetcher(pages))
+    assert "Covers Blenda taste, Brewa time." in result.text
+    assert "Best sellers" not in result.text

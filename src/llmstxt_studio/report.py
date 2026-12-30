@@ -53,6 +53,12 @@ def markdown_report(report: Report) -> str:
             "",
             f"Picked by {test.method}, using only the text of llms.txt.",
             "",
+            *([test.caution, ""] if test.caution else []),
+            *(
+                [f"Skipped, on several pages: {', '.join(test.repeated)}", ""]
+                if test.repeated
+                else []
+            ),
             "| Topic | Right page | Result | Words the entry is missing |",
             "| --- | --- | --- | --- |",
         ]
@@ -81,6 +87,7 @@ def leaderboard(reports: list[Report]) -> str:
     for place, r in enumerate(reports, 1):
         s, t = r.scores, r.agent_test
         test = f"{t.found}/{len(t.questions)}" if t and t.questions else "n/a"
+        test += " (not scored)" if t and t.questions and not t.counted else ""
         out.append(
             f"| {place} | {r.url} | {s['overall']} | {_number(s['format'])} | "
             f"{_number(s['links'])} | {_number(s['usefulness'])} | {test} | {r.tokens:,} | "

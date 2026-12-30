@@ -103,6 +103,11 @@ def _print_report(report) -> None:
         print(f"  {i.severity.upper():<8}{where:<10}{i.message}\n{'':20}{i.fix}")
     if t := report.agent_test:
         print(f"\n  Agent Test ({t.method}): {t.found} of {len(t.questions)} topics found")
+        if t.caution:
+            print(f"    {t.caution}")
+        if t.repeated:
+            names = ", ".join(t.repeated[:5])
+            print(f"    skipped, on several pages: {names}")
         for q in [q for q in t.questions if not q.found][:5]:
             hint = f"   add: {', '.join(q.missing_words)}" if q.missing_words else ""
             print(f"    missed: {q.topic!r} is on {q.expected_title!r}{hint}")

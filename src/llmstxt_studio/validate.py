@@ -448,7 +448,7 @@ def _score(doc: Document, issues, useful_parts, checked, good, test) -> dict[str
     scores: dict[str, int | None] = {"format": max(0, 100 - penalty)}
     scores["links"] = round(100 * good / checked) if checked else None
     parts = list(useful_parts.values())
-    if test and test.questions:
+    if test and test.questions and test.counted:
         base = sum(parts) / len(parts) if parts else 0
         # One third: it is the closest thing to real use, but it rests on a small sample.
         useful = (2 * base + test.found_rate) / 3
@@ -479,9 +479,33 @@ def _missing(report: Report, code: str, message: str, fix: str) -> Report:
     return report
 
 
+def _plain_error(error: str) -> tuple[str, str]:
+    """What went wrong and what to do, without the words of the network library."""
+    if error == "robots":
+        return (
+            "The site's robots.txt asks tools like this one not to open the file.",
+            "If it is your site, allow the file in robots.txt.",
+        )
+    if error == "cap":
+        return "The request limit for this run was reached.", "Raise --max-requests."
+    if re.search(r"getaddrinfo|name or service|nodename|name resolution|no address", error, re.I):
+        return "There is no website at this address.", "Check the spelling, such as .co.kr."
+    if "Timeout" in error:
+        return "The site took too long to answer.", "Try again in a minute."
+    if re.search(r"ssl|tls|certificate", error, re.I):
+        return (
+            "A secure connection to this address was not possible.",
+            "Check the spelling first. If it is right, the site's certificate has a problem.",
+        )
+    return (
+        "The site could not be reached.",
+        "Check the spelling and your internet connection.",
+    )
+
+
 def _file_problem(page: Page) -> tuple[str, str, str] | None:
     if page.error:
-        return ("unreachable", f"The file could not be read ({page.error}).", "Check the address.")
+        return ("unreachable", *_plain_error(page.error))
     if page.status in (401, 403, 429) or page.status >= 500:
         return (
             "refused",
