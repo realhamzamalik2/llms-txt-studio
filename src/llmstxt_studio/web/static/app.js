@@ -87,6 +87,52 @@ function openPane(name) {
 }
 document.querySelectorAll(".switch button").forEach((t) => t.addEventListener("click", () => openPane(t.dataset.pane)));
 
+/* Help: a small pop-up for anything with data-tip, and the "How it works" window */
+const SCORE_TIPS = {
+  format: "Does the file follow the llms.txt rules? 30% of the score.",
+  links: "How many of the opened links work? 30% of the score.",
+  usefulness: "Do links have clear notes, is the size right, and does the Agent Test find the pages? 40% of the score.",
+};
+let tipTimer = 0;
+let tipFor = null;
+function hideTip() {
+  clearTimeout(tipTimer);
+  tipFor?.removeAttribute("aria-describedby");
+  tipFor = null;
+  $("tip").hidden = true;
+}
+function showTip(node) {
+  hideTip();
+  const tip = $("tip");
+  tipFor = node;
+  tip.textContent = node.dataset.tip;
+  tip.hidden = false;
+  node.setAttribute("aria-describedby", "tip");
+  const at = node.getBoundingClientRect();
+  const below = at.bottom + 8 + tip.offsetHeight <= innerHeight;
+  tip.style.left = `${Math.max(8, Math.min(at.left, innerWidth - tip.offsetWidth - 8))}px`;
+  tip.style.top = `${below ? at.bottom + 8 : Math.max(8, at.top - tip.offsetHeight - 8)}px`;
+}
+document.addEventListener("mouseover", (e) => {
+  const node = e.target.closest("[data-tip]");
+  if (!node || node === tipFor || node.contains(e.relatedTarget)) return;
+  hideTip();
+  tipTimer = setTimeout(() => showTip(node), 350);
+});
+document.addEventListener("mouseout", (e) => {
+  const node = e.target.closest("[data-tip]");
+  if (node && !node.contains(e.relatedTarget)) hideTip();
+});
+document.addEventListener("focusin", (e) => {
+  if (e.target.matches("[data-tip]:focus-visible")) showTip(e.target);
+});
+document.addEventListener("focusout", hideTip);
+document.addEventListener("click", hideTip);
+document.addEventListener("scroll", hideTip, true);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") hideTip(); });
+$("help-open").addEventListener("click", () => $("help").showModal());
+$("help").addEventListener("click", (e) => { if (e.target === $("help")) $("help").close(); });
+
 /* Validate */
 let report = null;
 let working = ""; // the text on screen, after any repairs
@@ -156,7 +202,7 @@ function showReport(r) {
   const names = { format: "Format", links: "Links", usefulness: "Usefulness" };
   $("v-scores").replaceChildren(
     el("div", { class: "overall" }, String(s.overall), el("small", {}, " / 100")),
-    ...Object.entries(names).map(([key, name]) => el("div", { class: `meter ${level(s[key])}` },
+    ...Object.entries(names).map(([key, name]) => el("div", { class: `meter ${level(s[key])}`, tabindex: "0", "data-tip": SCORE_TIPS[key] },
       el("div", {}, name, el("b", {}, s[key] === null ? "Not checked" : String(s[key]))), meter(s[key]))),
     el("div", { class: "total" }, `${count(r.links, "link", "links")}, about ${r.tokens.toLocaleString("en")} tokens`,
       el("br"), r.links_checked ? `${r.links_ok} of ${r.links_checked} opened links work` : "No links opened",

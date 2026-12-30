@@ -48,7 +48,7 @@ pip install -e .
 llmstxt web
 ```
 
-Open http://127.0.0.1:8321. On macOS or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate`.
+Open http://127.0.0.1:8321. Point at a tab, button or score to see what it does, or click **How it works**. On macOS or Linux, use `python3 -m venv .venv` and `source .venv/bin/activate`.
 
 ### Command line
 

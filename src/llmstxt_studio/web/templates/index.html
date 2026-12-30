@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>llms.txt Studio</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23b9d94c'/><path d='M8 9h16M8 16h11M8 23h6' stroke='%23141611' stroke-width='3.4' stroke-linecap='round'/></svg>">
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/style.css?v={{ version }}">
 </head>
 <body>
 <header class="top">
   <strong class="brand">llms.txt Studio</strong>
   <nav role="tablist" aria-label="Tools">
-    <button role="tab" id="tab-validate" aria-controls="validate" aria-selected="true">Validate</button>
-    <button role="tab" id="tab-generate" aria-controls="generate" aria-selected="false">Generate</button>
-    <button role="tab" id="tab-compare" aria-controls="compare" aria-selected="false">Compare</button>
+    <button role="tab" id="tab-validate" data-tip="Check an llms.txt file that is already on a website." aria-controls="validate" aria-selected="true">Validate</button>
+    <button role="tab" id="tab-generate" data-tip="Write a new llms.txt for a website that has none." aria-controls="generate" aria-selected="false">Generate</button>
+    <button role="tab" id="tab-compare" data-tip="Check several websites and rank them side by side." aria-controls="compare" aria-selected="false">Compare</button>
   </nav>
+  <button class="help" id="help-open" type="button" aria-haspopup="dialog">How it works</button>
   <span class="spec">{% if recorded %}Replaying pages recorded {{ recorded }}{% else %}Spec v{{ spec }}{% endif %}</span>
 </header>
 
@@ -35,9 +36,9 @@
         <div class="bar">
           <span id="v-file"></span>
           <span class="tools">
-            <button id="v-notes">Add missing notes</button>
-            <button id="v-fix">Fix safe problems</button>
-            <button id="v-report">Save report</button>
+            <button id="v-notes" data-tip="Reads the linked pages and writes a note for each link that has none. Runs the Agent Test before and after, so you see if it helped.">Add missing notes</button>
+            <button id="v-fix" data-tip="Repairs only what is safe to change by itself, such as moving to spec v2.1. Every link still goes to the same page.">Fix safe problems</button>
+            <button id="v-report" data-tip="Saves the scores, issues and Agent Test as a Markdown file.">Save report</button>
           </span>
         </div>
         <div class="note" id="v-changes" hidden></div>
@@ -45,9 +46,9 @@
       </div>
       <div class="side">
         <div class="switch" role="tablist" aria-label="Results">
-          <button role="tab" data-pane="issues" aria-selected="true">Issues</button>
-          <button role="tab" data-pane="agent" aria-selected="false">Agent Test</button>
-          <button role="tab" data-pane="drift" aria-selected="false">Sitemap</button>
+          <button role="tab" data-pane="issues" data-tip="What is wrong in the file, and where? Click an issue to jump to its line." aria-selected="true">Issues</button>
+          <button role="tab" data-pane="agent" data-tip="Can an agent pick the right page from this file alone? Missed topics show the words to add to a link's note." aria-selected="false">Agent Test</button>
+          <button role="tab" data-pane="drift" data-tip="Is the file up to date? Compares its links with the site's sitemap. A page that is not listed is not an error." aria-selected="false">Sitemap</button>
         </div>
         <div class="pane" id="pane-issues"></div>
         <div class="pane" id="pane-agent" hidden></div>
@@ -83,8 +84,8 @@
         <div class="bar">
           <span>llms.txt</span>
           <span class="tools">
-            <button id="g-test">Test this file</button>
-            <button id="g-full">Download llms-full.txt</button>
+            <button id="g-test" data-tip="Opens this text in Validate and runs every check on it.">Test this file</button>
+            <button id="g-full" data-tip="One long file with the full text of the pages, for agents that want everything at once.">Download llms-full.txt</button>
             <button id="g-save" class="main">Download llms.txt</button>
           </span>
         </div>
@@ -115,6 +116,40 @@ https://developers.openai.com</textarea>
   <div class="board" id="c-board" hidden></div>
 </section>
 </main>
-<script src="/static/app.js"></script>
+
+<div id="tip" role="tooltip" hidden></div>
+
+<dialog id="help" aria-labelledby="help-title">
+  <form method="dialog"><button class="close" aria-label="Close">Close</button></form>
+  <h2 id="help-title">How it works</h2>
+  <p>llms.txt is a short guide to a website, written for AI agents. This tool checks if the file is correct, and if it is useful.</p>
+
+  <h3>When you click Validate</h3>
+  <ol>
+    <li>It downloads the llms.txt and checks every line against the rules.</li>
+    <li>It opens up to 20 of the links to see if they work.</li>
+    <li>It runs the Agent Test on the pages it opened.</li>
+    <li>It compares the file with the site's sitemap.</li>
+  </ol>
+
+  <h3>The results</h3>
+  <dl>
+    <dt>Score</dt><dd>30% format, 30% links and 40% usefulness. Anything that could not be checked is left out.</dd>
+    <dt>Issues</dt><dd>What is wrong, on which line, and how to fix it. Errors come first, then warnings. Info is only a tip.</dd>
+    <dt>Agent Test</dt><dd>Takes headings from the linked pages, such as "Setting up Python". Then it looks only at the llms.txt and picks three links by matching words. Found means the right page is one of them. Missed means the link's note needs better words.</dd>
+    <dt>Sitemap</dt><dd>Shows links that are not in the sitemap, which may be old, and sitemap pages that are not in the file. The file should stay short, so add only important pages.</dd>
+  </dl>
+
+  <h3>The repairs</h3>
+  <dl>
+    <dt>Add missing notes</dt><dd>Writes notes from the linked pages and shows the Agent Test before and after.</dd>
+    <dt>Fix safe problems</dt><dd>Moves the file to spec v2.1 and makes it shorter. Links keep their destination.</dd>
+  </dl>
+  <p>Nothing changes on the website. Download the new file and upload it yourself.</p>
+
+  <h3>Good to know</h3>
+  <p>The Agent Test matches words, so it does not understand synonyms. A high score means the file guides an agent well. It does not promise that AI search will cite the site.</p>
+</dialog>
+<script src="/static/app.js?v={{ version }}"></script>
 </body>
 </html>

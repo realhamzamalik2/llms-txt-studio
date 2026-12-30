@@ -50,6 +50,13 @@ def test_web_app_reports_errors_and_refuses_other_hosts(snapshot):
     assert app.get("/", headers={"host": "evil.test"}).status_code == 400
 
 
+def test_help_is_in_the_page(snapshot):
+    page = TestClient(create_app([snapshot])).get("/").text
+    assert 'id="help"' in page and "How it works" in page
+    for part in ('id="tab-validate"', 'data-pane="agent"', 'id="v-notes"'):
+        assert f"{part} data-tip=" in page
+
+
 def test_cli(snapshot, tmp_path, capsys):
     out = tmp_path / "out" / "llms.txt"
     assert main(["generate", "shop.test", "--snapshot", snapshot, "--full", "-o", str(out)]) == 0

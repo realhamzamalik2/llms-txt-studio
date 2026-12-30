@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "llms-txt-studio"
-version = "0.1.0"
+version = "0.1.1"
 description = "Generate, validate, fix and field-test llms.txt files (spec v2.1). Runs on CPU, no LLM needed."
 readme = "README.md"
 license = { text = "MIT" }
